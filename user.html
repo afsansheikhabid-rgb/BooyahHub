@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2563EB" />
+    <title>Free Fire Tournaments • Player App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary:   #F8FAFC;    /* soft white */
+            --bg-secondary: #E2E8F0;    /* light gray */
+            --text-dark:    #1E293B;    /* rich dark text */
+            --accent-blue:  #2563EB;    /* brand blue */
+            --accent-gold:  #FBBF24;    /* prize gold */
+            --accent-red:   #DC2626;    /* alerts/danger */
+            --border:       #CBD5E1;    /* soft outline */
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+            background: var(--bg-primary);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Russo One', system-ui, sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        header.app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--accent-blue);
+            font-size: 18px;
+        }
+        .brand svg { width: 24px; height: 24px; }
+
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            appearance: none; border: 1px solid var(--border);
+            background: white; color: var(--text-dark);
+            padding: 8px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
+        }
+        .icon-btn:active { transform: scale(0.98); }
+        .icon-btn:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+        .icon-btn:hover { background: var(--bg-secondary); border-color: var(--accent-blue); }
+
+        main { flex: 1; }
+        section.view { padding: 14px 16px 88px; }
+
+        .hero {
+            display: grid; grid-template-columns: 1fr; align-items: center; gap: 12px;
+            background: white; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+        }
+        .hero h1 { margin: 0 0 6px; }
+        .hero p { margin: 0 0 12px; color: #475569; }
+        .cta {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--accent-blue); color: white; border: none;
+            padding: 12px 16px; border-radius: 12px; font-weight: 600;
+            transition: transform 120ms ease, filter 150ms ease;
+        }
+        .cta:hover { filter: brightness(1.05); }
+        .cta:active { transform: translateY(1px); }
+        .cta:focus-visible { outline: 3px solid rgba(37,99,235,0.35); outline-offset: 2px; }
+
+        .grid {
+            display: grid; grid-template-columns: 1fr; gap: 12px;
+        }
+        @media (min-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .card {
+            background: white; border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+        }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+        .pill { font-size: 12px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-primary); }
+        .pill.live { color: white; background: var(--accent-red); border-color: transparent; }
+        .pill.upcoming { color: white; background: var(--accent-blue); border-color: transparent; }
+        .pill.past { color: #475569; background: #eaeff6; }
+
+        .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 10px; }
+        .meta div { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 12px; color: #475569; }
+        .meta strong { display: block; color: var(--text-dark); font-size: 13px; }
+
+        .btn {
+            appearance: none; border: 1px solid var(--border); background: white; color: var(--text-dark);
+            padding: 10px 12px; border-radius: 12px; font-weight: 600;
+            transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
+        }
+        .btn:hover { background: var(--bg-secondary); border-color: var(--accent-blue); }
+        .btn:active { transform: translateY(1px); }
+        .btn.primary { background: var(--accent-blue); color: white; border-color: transparent; }
+        .btn.gold { background: var(--accent-gold); color: #1E293B; border-color: transparent; }
+        .btn.danger { background: var(--accent-red); color: white; border-color: transparent; }
+
+        .tabs { display: flex; gap: 6px; margin: 8px 0 12px; overflow: auto; }
+        .tab { padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: white; cursor: pointer; white-space: nowrap; }
+        .tab.active { background: var(--accent-blue); color: white; border-color: transparent; }
+
+        nav.bottom {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+            background: white; border-top: 1px solid var(--border);
+            display: grid; grid-template-columns: repeat(4, 1fr);
+        }
+        nav.bottom button {
+            appearance: none; background: transparent; border: none; padding: 10px 4px; font-size: 11px;
+            display: flex; flex-direction: column; gap: 4px; align-items: center; color: #475569;
+        }
+        nav.bottom button.active { color: var(--accent-blue); }
+        nav.bottom svg { width: 22px; height: 22px; }
+
+        .input, select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: white;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+        .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+        .label { font-size: 12px; color: #475569; margin-bottom: 6px; display: block; }
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(2,6,23,0.4); display: none; align-items: flex-end;
+            z-index: 50; backdrop-filter: blur(2px);
+        }
+        .modal { background: white; width: 100%; border-radius: 16px 16px 0 0; padding: 16px; border-top: 4px solid var(--accent-blue); }
+        .modal .handle { width: 64px; height: 5px; border-radius: 999px; background: var(--border); margin: 0 auto 8px; }
+        .modal-actions { display: flex; gap: 8px; }
+        .modal-title { margin: 0 0 8px; }
+
+        .show { display: flex; animation: rise 200ms ease-out; }
+        @keyframes rise { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .wallet {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .wallet .balance {
+            background: linear-gradient(135deg, #2563EB, #60A5FA);
+            color: white; border-radius: 16px; padding: 16px; border: 1px solid rgba(255,255,255,0.25);
+        }
+        .wallet .actions { display: grid; gap: 8px; }
+
+        .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 72px; background: #0f172a; color: white; padding: 10px 12px; border-radius: 999px; font-size: 13px; display: none; z-index: 60; }
+        .toast.show { display: inline-block; animation: pop 200ms ease; }
+        @keyframes pop { from { transform: translateX(-50%) translateY(8px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+
+        .success-check {
+            width: 42px; height: 42px; border-radius: 50%; background: #22c55e; display: inline-flex; align-items: center; justify-content: center; color: white;
+        }
+        .success-check svg { width: 24px; height: 24px; }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .mb-0 { margin-bottom: 0; }
+        .small { font-size: 12px; color: #475569; }
+        .center { text-align: center; }
+
+        /* Flat illustration */
+        .flat-illus { width: 100%; max-width: 360px; margin-inline: auto; }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <header class="app-header">
+            <div class="brand">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 6h18M6 12h12M9 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Free Fire Tournaments</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" aria-label="Notifications" onclick="UI.toast('Notifications coming soon')">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3a6 6 0 00-6 6v2.586l-1.707 1.707A1 1 0 005 15h14a1 1 0 00.707-1.707L18 11.586V9a6 6 0 00-6-6z" stroke="currentColor" stroke-width="2"/><path d="M9 18a3 3 0 006 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Home -->
+            <section id="view-home" class="view" role="region" aria-label="Home">
+                <div class="hero">
+                    <div>
+                        <h1 class="mb-0">Free Fire Tournaments</h1>
+                        <p>Compete daily. Win prizes. Squad up and dominate the arena.</p>
+                        <button class="cta" onclick="Router.to('tournaments')">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            Play Now
+                        </button>
+                    </div>
+                    <div class="center">
+                        <!-- Lightweight inline SVG illustration -->
+                        <svg class="flat-illus" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                                    <stop offset="0%" stop-color="#2563EB"/>
+                                    <stop offset="100%" stop-color="#60A5FA"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="0" y="150" width="400" height="50" fill="#E2E8F0"/>
+                            <circle cx="70" cy="140" r="28" fill="url(#g1)"/>
+                            <rect x="120" y="110" rx="10" ry="10" width="220" height="60" fill="#fff" stroke="#CBD5E1"/>
+                            <text x="230" y="145" text-anchor="middle" font-family="Russo One" font-size="18" fill="#1E293B">JOIN MATCH</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-16">
+                    <h3 class="mb-0">Live Tournaments</h3>
+                    <div id="home-live" class="grid mt-8"></div>
+                </div>
+            </section>
+
+            <!-- Tournaments -->
+            <section id="view-tournaments" class="view hidden" role="region" aria-label="Tournaments">
+                <div class="row">
+                    <div class="tabs" id="tourn-tabs" role="tablist" aria-label="Tournaments Tabs">
+                        <button class="tab active" data-tab="live" role="tab" aria-selected="true">Live</button>
+                        <button class="tab" data-tab="upcoming" role="tab" aria-selected="false">Upcoming</button>
+                        <button class="tab" data-tab="past" role="tab" aria-selected="false">Past</button>
+                    </div>
+                    <button class="btn" onclick="UI.refreshTournaments()">Refresh</button>
+                </div>
+                <div id="tourn-grid" class="grid mt-8" aria-live="polite"></div>
+            </section>
+
+            <!-- Refer & Earn -->
+            <section id="view-refer" class="view hidden" role="region" aria-label="Refer and Earn">
+                <div class="card">
+                    <h3 class="modal-title">Refer & Earn</h3>
+                    <p class="small">Share your unique code with friends. Earn bonus credits when they sign up.</p>
+                    <div class="row mt-8">
+                        <div>
+                            <div class="label">Your Referral Code</div>
+                            <div class="pill" id="ref-code">REF-0000</div>
+                        </div>
+                        <div>
+                            <div class="label">Credits Earned</div>
+                            <div class="pill" id="ref-credits">0</div>
+                        </div>
+                    </div>
+                    <div class="row mt-12">
+                        <button class="btn primary" onclick="Referrals.share()">Share</button>
+                        <button class="btn" onclick="Referrals.copyLink()">Copy Link</button>
+                    </div>
+                </div>
+                <div class="card mt-12">
+                    <h4 class="mb-0">Recent Referral Bonuses</h4>
+                    <ul id="ref-events" class="small"></ul>
+                </div>
+            </section>
+
+            <!-- Profile -->
+            <section id="view-profile" class="view hidden" role="region" aria-label="Profile">
+                <div class="wallet">
+                    <div class="balance">
+                        <div class="row">
+                            <div>
+                                <div class="small">Wallet Balance</div>
+                                <div style="font-size:22px; font-weight:800;" id="wallet-balance">৳0</div>
+                            </div>
+                            <div class="success-check" title="Payment success animation" id="success-check" style="opacity:0;">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l4 4L19 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                        </div>
+                        <div class="small">Tap Top-up to add balance using bKash/Nagad</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn primary" onclick="Payments.openTopupModal()">Top-up</button>
+                        <button class="btn" onclick="Router.to('tournaments')">Find Tournaments</button>
+                    </div>
+                </div>
+
+                <div class="card mt-12">
+                    <div class="row">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <img id="profile-avatar" src="https://api.dicebear.com/7.x/pixel-art/svg?seed=ff" alt="avatar" width="44" height="44" style="border-radius:50%; border:1px solid var(--border);"/>
+                            <div>
+                                <strong id="profile-name">Player One</strong>
+                                <div class="small">FF UID: <span id="profile-uid">000000000</span></div>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="UI.openProfileEdit()">Edit</button>
+                    </div>
+                </div>
+
+                <div class="card mt-12">
+                    <h4 class="mb-0">My Registrations</h4>
+                    <div id="my-registrations" class="mt-8"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom" role="navigation" aria-label="Primary">
+            <button data-view="home" class="active" onclick="Router.to('home')">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 10l9-7 9 7v9a2 2 0 01-2 2h-4a2 2 0 01-2-2v-5H9v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-9z" stroke="currentColor" stroke-width="2"/></svg>
+                Home
+            </button>
+            <button data-view="tournaments" onclick="Router.to('tournaments')">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h16v12H4z" stroke="currentColor" stroke-width="2"/><path d="M7 20h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Tournaments
+            </button>
+            <button data-view="refer" onclick="Router.to('refer')">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 17l8-10" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="3" stroke="currentColor" stroke-width="2"/></svg>
+                Refer
+            </button>
+            <button data-view="profile" onclick="Router.to('profile')">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M5.5 21a6.5 6.5 0 0113 0" stroke="currentColor" stroke-width="2"/></svg>
+                Profile
+            </button>
+        </nav>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="modal-register" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+        <div class="modal" role="document">
+            <div class="handle"></div>
+            <h3 id="reg-title" class="modal-title">Join Tournament</h3>
+            <div id="reg-summary" class="small"></div>
+            <div class="form-row mt-12">
+                <div>
+                    <label class="label" for="reg-name">Player Name</label>
+                    <input id="reg-name" class="input" placeholder="Your name"/>
+                </div>
+                <div>
+                    <label class="label" for="reg-ffuid">Free Fire UID</label>
+                    <input id="reg-ffuid" class="input" placeholder="1234567890"/>
+                </div>
+            </div>
+            <div class="row mt-12 modal-actions">
+                <button class="btn" onclick="UI.closeModal('modal-register')">Cancel</button>
+                <button id="reg-join-btn" class="btn primary">Pay & Join</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top-up Modal -->
+    <div id="modal-topup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="topup-title">
+        <div class="modal" role="document">
+            <div class="handle"></div>
+            <h3 id="topup-title" class="modal-title">Top-up Wallet</h3>
+            <div class="form-row mt-12">
+                <div>
+                    <label class="label" for="topup-amount">Amount (৳)</label>
+                    <input id="topup-amount" class="input" type="number" min="10" step="10" value="100"/>
+                </div>
+                <div>
+                    <label class="label" for="topup-provider">Provider</label>
+                    <select id="topup-provider" class="input">
+                        <option value="bkash">bKash</option>
+                        <option value="nagad">Nagad</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-12 modal-actions">
+                <button class="btn" onclick="UI.closeModal('modal-topup')">Close</button>
+                <button class="btn gold" onclick="Payments.confirmTopup()">Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">Done</div>
+
+    <script>
+        // Firebase / Firestore config placeholder
+        // window.firebase?.initializeApp?.(firebaseConfig);
+        // const db = window.firebase?.firestore?.();
+        // firebase.auth().onAuthStateChanged(user => { /* hydrate UI */ });
+
+        // Lightweight local storage DB as a fallback for demo purposes
+        const MockDB = (() => {
+            const LS = window.localStorage;
+            const key = {
+                tournaments: 'ff.tournaments',
+                users: 'ff.users',
+                payments: 'ff.payments',
+                referrals: 'ff.referrals',
+                session: 'ff.sessionUserId'
+            };
+
+            function read(name, fallback) {
+                try { return JSON.parse(LS.getItem(name)) ?? fallback; } catch { return fallback; }
+            }
+            function write(name, value) { LS.setItem(name, JSON.stringify(value)); }
+
+            function seed() {
+                if (!LS.getItem(key.tournaments)) {
+                    const now = Date.now();
+                    const sample = [
+                        { id: 't001', title: 'Daily Clash #1', matchTime: new Date(now - 30*60*1000).toISOString(), map: 'Bermuda', prize: 1000, entryFee: 50, roomId: '', roomPass: '', maxPlayers: 100, status: 'live', registrations: [], enableRegistration: true },
+                        { id: 't002', title: 'Evening Rush', matchTime: new Date(now + 2*60*60*1000).toISOString(), map: 'Purgatory', prize: 2000, entryFee: 60, roomId: '', roomPass: '', maxPlayers: 100, status: 'upcoming', registrations: [], enableRegistration: true },
+                        { id: 't003', title: 'Past Winners Cup', matchTime: new Date(now - 3*24*60*60*1000).toISOString(), map: 'Kalahari', prize: 1500, entryFee: 40, roomId: '12345', roomPass: 'abcde', maxPlayers: 50, status: 'past', registrations: [{userId:'demo', ts: now-3*24*60*60*1000}], enableRegistration: false },
+                    ];
+                    write(key.tournaments, sample);
+                }
+                if (!LS.getItem(key.users)) {
+                    const users = { demo: { id: 'demo', name: 'Player One', ffuid: '987654321', walletBalance: 200, referrer: null, referralCode: 'REF-DEMO', credits: 0, reg: [] } };
+                    write(key.users, users);
+                    write(key.session, 'demo');
+                }
+                if (!LS.getItem(key.payments)) write(key.payments, []);
+                if (!LS.getItem(key.referrals)) write(key.referrals, []);
+            }
+
+            function currentUserId() { return read(key.session, 'demo'); }
+            function getUser(id) { return read(key.users, {})[id]; }
+            function setUser(user) { const all = read(key.users, {}); all[user.id] = user; write(key.users, all); }
+
+            function getTournaments() { return read(key.tournaments, []); }
+            function setTournaments(list) { write(key.tournaments, list); }
+
+            function addPayment(p) { const list = read(key.payments, []); list.push(p); write(key.payments, list); }
+            function addReferralEvent(evt) { const list = read(key.referrals, []); list.push(evt); write(key.referrals, list); }
+            function getReferralEventsFor(userId) { return read(key.referrals, []).filter(x => x.to === userId || x.by === userId).slice(-10).reverse(); }
+
+            seed();
+            return { key, read, write, currentUserId, getUser, setUser, getTournaments, setTournaments, addPayment, addReferralEvent, getReferralEventsFor };
+        })();
+
+        // Router
+        const Router = (() => {
+            const views = ['home','tournaments','refer','profile'];
+            function to(name) {
+                views.forEach(v => {
+                    document.querySelector(`#view-${v}`).classList.toggle('hidden', v !== name);
+                    const btn = document.querySelector(`nav.bottom button[data-view="${v}"]`);
+                    if (btn) btn.classList.toggle('active', v === name);
+                });
+                if (name === 'tournaments') UI.refreshTournaments();
+                if (name === 'home') UI.refreshHome();
+                if (name === 'refer') Referrals.hydrate();
+                if (name === 'profile') Profile.hydrate();
+                // Manage real-time listeners only on active view (demo: interval refresh for tournaments)
+                Realtime.onViewChange(name);
+            }
+            return { to };
+        })();
+
+        // Real-time demo manager (simulates updates only on Tournaments view)
+        const Realtime = (() => {
+            let intervalId = null;
+            function onViewChange(name) {
+                if (intervalId) { clearInterval(intervalId); intervalId = null; }
+                if (name === 'tournaments') {
+                    intervalId = setInterval(() => {
+                        // Randomly add fake players joined in live tournaments
+                        const list = MockDB.getTournaments();
+                        let changed = false;
+                        for (const t of list) {
+                            if (t.status === 'live' && Math.random() < 0.2) {
+                                const fakeJoin = { userId: 'bot' + Math.floor(Math.random()*1000), ts: Date.now() };
+                                t.registrations.push(fakeJoin);
+                                changed = true;
+                            }
+                        }
+                        if (changed) {
+                            MockDB.setTournaments(list);
+                            UI.refreshTournaments(false);
+                        }
+                    }, 4000);
+                }
+            }
+            return { onViewChange };
+        })();
+
+        // UI helpers
+        const UI = (() => {
+            function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+            function fmtCurrency(num) { return '৳' + Number(num || 0).toLocaleString('en-BD'); }
+            function toast(msg) {
+                const t = document.getElementById('toast');
+                t.textContent = msg; t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 1500);
+            }
+            function openModal(id) { document.getElementById(id).classList.add('show'); }
+            function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+            function refreshHome() {
+                const live = MockDB.getTournaments().filter(t => t.status==='live').slice(0,3);
+                const wrap = document.getElementById('home-live');
+                wrap.innerHTML = '';
+                for (const t of live) { wrap.appendChild(Tournaments.card(t)); }
+            }
+
+            function refreshTournaments(scrollTop = true) {
+                const activeTab = document.querySelector('#tourn-tabs .tab.active').dataset.tab;
+                const grid = document.getElementById('tourn-grid');
+                grid.innerHTML = '';
+                const list = MockDB.getTournaments().filter(t => t.status === activeTab);
+                if (list.length === 0) grid.append(el(`<div class="small">No ${activeTab} tournaments.</div>`));
+                for (const t of list) grid.appendChild(Tournaments.card(t));
+                if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function openRegisterModal(tournament) {
+                const user = Profile.get();
+                document.getElementById('reg-name').value = user.name || '';
+                document.getElementById('reg-ffuid').value = user.ffuid || '';
+                document.getElementById('reg-summary').innerHTML = `Tournament: <strong>${tournament.title}</strong><br/>Entry Fee: <strong>${fmtCurrency(tournament.entryFee)}</strong>`;
+                const btn = document.getElementById('reg-join-btn');
+                btn.onclick = async () => {
+                    const name = document.getElementById('reg-name').value.trim();
+                    const ffuid = document.getElementById('reg-ffuid').value.trim();
+                    if (!name || !ffuid) { toast('Please enter name and FF UID'); return; }
+                    Profile.update({ name, ffuid });
+                    try {
+                        await Tournaments.join(tournament.id);
+                        closeModal('modal-register');
+                        toast('Joined successfully');
+                        Profile.hydrate();
+                        UI.successPulse();
+                        UI.refreshTournaments(false);
+                    } catch (e) {
+                        toast(e.message || 'Payment failed');
+                    }
+                };
+                openModal('modal-register');
+            }
+
+            function successPulse() {
+                const sc = document.getElementById('success-check');
+                sc.style.transition = 'opacity 220ms ease, transform 220ms ease';
+                sc.style.opacity = 1; sc.style.transform = 'scale(1.05)';
+                setTimeout(() => { sc.style.opacity = 0; sc.style.transform = 'scale(1)'; }, 1000);
+            }
+
+            function openProfileEdit() {
+                const name = prompt('Enter display name', Profile.get().name || '');
+                if (name === null) return;
+                const ffuid = prompt('Enter Free Fire UID', Profile.get().ffuid || '');
+                if (ffuid === null) return;
+                Profile.update({ name, ffuid });
+                Profile.hydrate();
+                toast('Profile updated');
+            }
+
+            return { el, fmtCurrency, toast, openModal, closeModal, refreshHome, refreshTournaments, openRegisterModal, successPulse, openProfileEdit };
+        })();
+
+        // Tournaments module
+        const Tournaments = (() => {
+            function statusPill(status) {
+                const map = { live: 'pill live', upcoming: 'pill upcoming', past: 'pill past' };
+                const label = status.charAt(0).toUpperCase()+status.slice(1);
+                return `<span class="${map[status]}">${label}</span>`;
+            }
+            function card(t) {
+                const joined = MockDB.getUser(MockDB.currentUserId()).reg?.includes(t.id);
+                const players = t.registrations?.length || 0;
+                const mapInfo = `Map: <strong>${t.map}</strong>`;
+                const time = new Date(t.matchTime).toLocaleString();
+                const joinDisabled = !t.enableRegistration || t.status==='past' || joined;
+                const btnLabel = joined ? 'Joined' : (t.enableRegistration ? 'Join' : 'Closed');
+                const root = UI.el(`
+                    <article class="card" aria-label="Tournament ${t.title}">
+                        <div class="row">
+                            <strong>${t.title}</strong>
+                            ${statusPill(t.status)}
+                        </div>
+                        <div class="meta">
+                            <div><strong>${time}</strong><span class="small">Match Time</span></div>
+                            <div><strong>${UI.fmtCurrency(t.prize)}</strong><span class="small">Prize</span></div>
+                            <div><strong>${players}/${t.maxPlayers}</strong><span class="small">Players</span></div>
+                            <div><strong>${UI.fmtCurrency(t.entryFee)}</strong><span class="small">Entry Fee</span></div>
+                        </div>
+                        <div class="row">
+                            <span class="small">${mapInfo}</span>
+                            <button class="btn primary" ${joinDisabled? 'disabled':''}>${btnLabel}</button>
+                        </div>
+                    </article>
+                `);
+                root.querySelector('button').onclick = () => UI.openRegisterModal(t);
+                return root;
+            }
+
+            async function join(tournId) {
+                const list = MockDB.getTournaments();
+                const t = list.find(x => x.id === tournId);
+                if (!t) throw new Error('Tournament not found');
+                if (!t.enableRegistration || t.status==='past') throw new Error('Registration closed');
+                const user = Profile.get();
+                // Try wallet auto-deduction; if insufficient, open top-up modal
+                if ((user.walletBalance || 0) < t.entryFee) {
+                    Payments.openTopupModal(t.entryFee - (user.walletBalance || 0), () => join(tournId));
+                    throw new Error('Insufficient balance');
+                }
+                // Payment hook placeholder: could use gateway for combined Pay & Join
+                await Payments.process('wallet', t.entryFee);
+                const updatedUser = Profile.get();
+                updatedUser.walletBalance -= t.entryFee;
+                updatedUser.reg = Array.from(new Set([...(updatedUser.reg||[]), t.id]));
+                MockDB.setUser(updatedUser);
+                t.registrations.push({ userId: updatedUser.id, ts: Date.now() });
+                MockDB.setTournaments(list);
+                MockDB.addPayment({ id: 'p' + Date.now(), userId: updatedUser.id, amount: t.entryFee, method: 'wallet', type: 'entry', tournId, ts: Date.now() });
+                return true;
+            }
+
+            return { card, join };
+        })();
+
+        // Payments
+        const Payments = (() => {
+            let postTopupCallback = null;
+            function openTopupModal(requiredShortfall = 0, callback) {
+                postTopupCallback = callback || null;
+                const amt = document.getElementById('topup-amount');
+                if (requiredShortfall > 0) amt.value = Math.max(100, Math.ceil(requiredShortfall/10)*10);
+                UI.openModal('modal-topup');
+            }
+
+            async function process(provider, amount) {
+                // Placeholder hooks for real gateways (bKash/Nagad)
+                // Example:
+                // await bkashSdk.pay({ amount, currency: 'BDT', reference: 'entryFee' });
+                // await nagadSdk.charge(...)
+                await new Promise(res => setTimeout(res, 500));
+                return true;
+            }
+
+            async function confirmTopup() {
+                const amount = Number(document.getElementById('topup-amount').value || 0);
+                const provider = document.getElementById('topup-provider').value;
+                if (amount <= 0) { UI.toast('Enter a valid amount'); return; }
+                try {
+                    await process(provider, amount);
+                    const u = Profile.get();
+                    u.walletBalance = (u.walletBalance || 0) + amount;
+                    MockDB.setUser(u);
+                    MockDB.addPayment({ id: 'p' + Date.now(), userId: u.id, amount, method: provider, type: 'topup', ts: Date.now() });
+                    Profile.hydrate();
+                    UI.toast('Top-up successful');
+                    UI.closeModal('modal-topup');
+                    UI.successPulse();
+                    if (postTopupCallback) { const cb = postTopupCallback; postTopupCallback = null; cb(); }
+                } catch (e) {
+                    UI.toast('Payment failed');
+                }
+            }
+
+            return { openTopupModal, confirmTopup, process };
+        })();
+
+        // Profile
+        const Profile = (() => {
+            function get() { return MockDB.getUser(MockDB.currentUserId()); }
+            function update(patch) { const u = get(); Object.assign(u, patch); MockDB.setUser(u); return u; }
+            function hydrate() {
+                const u = get();
+                document.getElementById('wallet-balance').textContent = UI.fmtCurrency(u.walletBalance || 0);
+                document.getElementById('profile-name').textContent = u.name || 'Player';
+                document.getElementById('profile-uid').textContent = u.ffuid || '—';
+                document.getElementById('profile-avatar').src = `https://api.dicebear.com/7.x/pixel-art/svg?seed=${encodeURIComponent(u.name || 'ff')}`;
+                // My Registrations
+                const wrap = document.getElementById('my-registrations');
+                wrap.innerHTML = '';
+                const list = (u.reg || []).map(id => MockDB.getTournaments().find(t => t.id === id)).filter(Boolean);
+                if (list.length === 0) wrap.innerHTML = '<div class="small">No registrations yet.</div>';
+                for (const t of list) {
+                    const row = UI.el(`<div class="row" style="padding:8px 0; border-bottom:1px dashed var(--border);">
+                        <div>
+                            <div style="font-weight:600;">${t.title}</div>
+                            <div class="small">${new Date(t.matchTime).toLocaleString()} • ${t.map}</div>
+                        </div>
+                        <div>
+                            <button class="btn danger" ${t.status!=='upcoming'?'disabled':''}>Cancel</button>
+                        </div>
+                    </div>`);
+                    row.querySelector('button')?.addEventListener('click', () => {
+                        const u2 = get();
+                        u2.reg = (u2.reg || []).filter(x => x !== t.id);
+                        MockDB.setUser(u2);
+                        t.registrations = (t.registrations||[]).filter(r => r.userId !== u2.id);
+                        MockDB.setTournaments(MockDB.getTournaments());
+                        hydrate();
+                        UI.toast('Registration cancelled');
+                    });
+                    wrap.appendChild(row);
+                }
+            }
+            return { get, update, hydrate };
+        })();
+
+        // Referrals
+        const Referrals = (() => {
+            function hydrate() {
+                const u = Profile.get();
+                if (!u.referralCode) { u.referralCode = 'REF-' + (u.id || 'USER').toUpperCase(); MockDB.setUser(u); }
+                document.getElementById('ref-code').textContent = u.referralCode;
+                document.getElementById('ref-credits').textContent = String(u.credits || 0);
+                const list = MockDB.getReferralEventsFor(u.id);
+                const ul = document.getElementById('ref-events');
+                ul.innerHTML = list.map(evt => `<li class="small">${new Date(evt.ts).toLocaleString()}: ${evt.type} +${evt.amount} to ${evt.to}</li>`).join('') || '<div class="small">No recent referral events.</div>';
+            }
+            function share() {
+                const u = Profile.get();
+                const url = location.origin + location.pathname + `?ref=${encodeURIComponent(u.id)}`;
+                const text = `Join Free Fire tourneys with my code ${u.referralCode}! ${url}`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Free Fire Tournaments', text, url }).catch(()=>{});
+                } else {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                }
+            }
+            function copyLink() {
+                const u = Profile.get();
+                const url = location.origin + location.pathname + `?ref=${encodeURIComponent(u.id)}`;
+                navigator.clipboard.writeText(url).then(() => UI.toast('Link copied'));
+            }
+            // Simulate referral credit on first visit with ?ref=
+            function creditIfReferred() {
+                const params = new URLSearchParams(location.search);
+                const ref = params.get('ref');
+                if (!ref) return;
+                const current = Profile.get();
+                if (!current.referrer && ref !== current.id) {
+                    current.referrer = ref;
+                    MockDB.setUser(current);
+                    // credit both parties
+                    const bonus = 20;
+                    const refUser = MockDB.getUser(ref);
+                    if (refUser) {
+                        refUser.credits = (refUser.credits||0) + bonus;
+                        MockDB.setUser(refUser);
+                        MockDB.addReferralEvent({ type:'referral_bonus', amount: bonus, by: ref, to: refUser.id, ts: Date.now() });
+                    }
+                    current.credits = (current.credits||0) + bonus;
+                    MockDB.setUser(current);
+                    MockDB.addReferralEvent({ type:'signup_bonus', amount: bonus, by: ref, to: current.id, ts: Date.now() });
+                }
+            }
+            return { hydrate, share, copyLink, creditIfReferred };
+        })();
+
+        // Tabs handlers
+        document.getElementById('tourn-tabs').addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab')) {
+                document.querySelectorAll('#tourn-tabs .tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                UI.refreshTournaments();
+            }
+        });
+
+        // Boot
+        (function init() {
+            Referrals.creditIfReferred();
+            UI.refreshHome();
+            Profile.hydrate();
+        })();
+    </script>
+</body>
+</html>
+
